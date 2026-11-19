@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "New API 模型同步",
+    "description": "从 new-api 的 /v1/models 拉取模型清单，转换成 DSH 模型写法并写入当前配置档。"
+  }
+}

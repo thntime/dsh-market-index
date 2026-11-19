@@ -1,0 +1,13 @@
+# dsh-new-api-model-sync bundle patch: inserts the Host plugin that owns the
+# `new_api_sync_models` tool. The config below is the default target row;
+# every field can be overridden per call.
+- insert:
+    - id: new-api-model-sync
+      name: 'dsh-new-api-model-sync'
+      config:
+        baseURL: http://127.0.0.1:3000/v1
+        apiKeyEnv: NEW_API_API_KEY
+        provider: new-api
+        entryId: llm-pi-ai
+        prune: false
+        write: true

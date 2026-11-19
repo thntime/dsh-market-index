@@ -1,0 +1,62 @@
+{
+  "name": "dsh-new-api-model-sync",
+  "version": "1.0.0",
+  "description": "Sync a new-api model catalogue into DSH model entries",
+  "license": "MIT",
+  "author": "thntime",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./core": "./core.js",
+    "./cli": "./cli.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./market/*.json": "./market/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "core.js",
+    "cli.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "market",
+    "icon.svg",
+    "README.md",
+    "test"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "new-api",
+    "models"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thntime/dsh-new-api-model-sync.git"
+  },
+  "homepage": "https://github.com/thntime/dsh-new-api-model-sync#readme",
+  "bugs": {
+    "url": "https://github.com/thntime/dsh-new-api-model-sync/issues"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.1 <0.3.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check core.js && node --check cli.mjs",
+    "test": "node test/core.test.mjs",
+    "sync": "node cli.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
