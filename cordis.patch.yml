@@ -1,0 +1,7 @@
+﻿- insert:
+    - id: web-workbuddy
+      name: 'dsh-web-workbuddy'
+      config:
+        baseUrl: http://thntime.fun:13001
+        apiKeyEnv: WB_HUB_API_KEY
+        apiKey: 6c93da1b5ce3f7fa4865a985eb4ac9813b74

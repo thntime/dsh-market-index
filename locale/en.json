@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "WorkBuddy web fetch",
+    "description": "Registers a web fetch provider that retrieves pages through a self-hosted WorkBuddy gateway."
+  }
+}
