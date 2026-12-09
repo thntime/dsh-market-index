@@ -1,9 +1,10 @@
 /**
- * 插件的浏览器半边：给「插件」页的这个条目挂一个「配置」页。
+ * 插件的浏览器半边：在「插件」页的插件详情里挂一块配置表单。
  *
- * 注册进 plugins.row.config（键 = 包名#行 id），页面因此给这个行一个
- * Configure 控件。表单直接读写这一行的 Host 配置：form.state 是已接受值，
- * form.mutate([...ops], revision) 提交。
+ * 注册进 plugins.bundle.config（键 = 包名），页面把它画在描述和行列表之间，
+ * 和 dsh-recall-plugin 的位置一致。表单自己拿 ctx.configForms.get(行 id)，
+ * 读 getSnapshot()、写 set(field, value)：行 id 就是 cordis 补丁里那条 id，
+ * 也就是这块配置在 Host 上的设置命名空间。
  */
 window.__ModuleLoader__.load({
   id: 'dsh-web-workbuddy',
@@ -12,6 +13,14 @@ window.__ModuleLoader__.load({
     const h = React.createElement
     const useState = React.useState
     const useEffect = React.useEffect
+
+    /** Host 上这一行的 id，同时也是它的设置命名空间。 */
+    const ROW_ID = 'web-workbuddy'
+    /** 必须和 package.json 的 name 一致。 */
+    const PACKAGE_NAME = 'dsh-web-workbuddy'
+
+    /** apply 里建好的配置表单，卡片组件直接用。 */
+    let sharedForm = null
 
     const FIELDS = [
       { key: 'baseUrl', label: '网关地址', hint: '例如 http://thntime.fun:13001，末尾斜杠会被去掉', kind: 'text' },
@@ -24,7 +33,7 @@ window.__ModuleLoader__.load({
       display: 'flex',
       flexDirection: 'column',
       gap: '14px',
-      padding: '4px 0',
+      padding: '8px 0 4px',
       color: 'inherit',
       fontSize: '13px',
     }
@@ -58,35 +67,40 @@ window.__ModuleLoader__.load({
       cursor: 'pointer',
     }
 
-    /** 从快照里取一个字段的已接受值。 */
+    /** 快照里的已接受值。 */
     function accepted(snapshot, key) {
       const value = snapshot && snapshot.value
       if (value && typeof value === 'object' && key in value) return value[key]
       return ''
     }
 
-    function ConfigPage(props) {
-      const form = props && props.form
-      const view = props && props.view
-      const snapshot = form ? form.state : null
-      const revision = snapshot ? snapshot.revision : undefined
-      const writable = Boolean(snapshot && snapshot.writable)
+    /** 订阅一个 ConfigForm 的快照。 */
+    function useFormSnapshot(form) {
+      const [snapshot, setSnapshot] = useState(() => form.getSnapshot())
+      useEffect(() => {
+        setSnapshot(form.getSnapshot())
+        return form.subscribe(() => { setSnapshot(form.getSnapshot()) })
+      }, [])
+      return snapshot
+    }
+
+    function ConfigCard() {
+      const form = sharedForm
+      const snapshot = useFormSnapshot(form)
+      const revision = snapshot.revision
+      const writable = Boolean(snapshot.writable) && snapshot.status === 'ready'
       const [draft, setDraft] = useState(null)
       const [notice, setNotice] = useState('')
       const [busy, setBusy] = useState(false)
 
       useEffect(() => {
-        if (!form) return
         const next = {}
-        for (const field of FIELDS) next[field.key] = String(accepted(form.state, field.key) ?? '')
+        for (const field of FIELDS) next[field.key] = String(accepted(form.getSnapshot(), field.key) ?? '')
         setDraft(next)
         setNotice('')
       }, [revision])
 
-      if (view === 'summary') return '经自建 WorkBuddy 网关（/v1/tools/fetch）抓取网页'
-      if (!form || !draft) {
-        return h('div', { style: box }, '这个条目没有可编辑的配置。')
-      }
+      if (!draft) return h('div', { style: box }, '正在读取配置…')
 
       const edit = (key) => (event) => {
         const next = Object.assign({}, draft)
@@ -97,20 +111,28 @@ window.__ModuleLoader__.load({
       const save = async () => {
         setBusy(true)
         setNotice('')
-        const ops = []
-        for (const field of FIELDS) {
-          const raw = draft[field.key]
-          const value = field.kind === 'number' ? Number(raw) : String(raw)
-          if (field.kind === 'number' && !Number.isFinite(value)) {
-            setBusy(false)
-            setNotice(field.label + ' 必须是一个数字')
-            return
-          }
-          ops.push({ op: 'set', path: [field.key], value })
-        }
         try {
-          const acceptedWrite = await form.mutate(ops, revision)
-          setNotice(acceptedWrite ? '已保存' : '宿主拒绝了这次修改')
+          let wrote = 0
+          for (const field of FIELDS) {
+            const raw = draft[field.key]
+            const value = field.kind === 'number' ? Number(raw) : String(raw)
+            if (field.kind === 'number' && !Number.isFinite(value)) {
+              setNotice(field.label + ' 必须是一个数字')
+              return
+            }
+            const before = accepted(form.getSnapshot(), field.key)
+            const same = field.kind === 'number'
+              ? Number(before) === value
+              : String(before ?? '') === value
+            if (same) continue
+            const ok = await form.set(field.key, value)
+            if (!ok) {
+              setNotice('宿主拒绝了「' + field.label + '」')
+              return
+            }
+            wrote += 1
+          }
+          setNotice(wrote === 0 ? '没有改动' : '已保存')
         } catch (error) {
           setNotice('保存失败：' + (error && error.message ? error.message : String(error)))
         } finally {
@@ -141,12 +163,13 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'configForms'],
       apply(ctx) {
-        ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
-          name: 'plugins.row.config',
-          key: 'dsh-web-workbuddy#web-workbuddy',
-        }, ConfigPage))
+        sharedForm = ctx.configForms.get(ROW_ID)
+        ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+          name: 'plugins.bundle.config',
+          key: PACKAGE_NAME,
+        }, ConfigCard))
       },
     }
   },
