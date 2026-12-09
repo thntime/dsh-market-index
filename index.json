@@ -12,11 +12,17 @@
     "categories": {
       "models": {
         "title": "Models & providers"
+      },
+      "web": {
+        "title": "Web access"
       }
     },
     "labels": {
       "models": {
         "title": "Models & providers"
+      },
+      "web": {
+        "title": "Web access"
       }
     }
   },
@@ -53,6 +59,43 @@
         "category": "models",
         "labels": [
           "models"
+        ]
+      }
+    },
+    {
+      "name": "dsh-web-workbuddy",
+      "title": {
+        "en": "WorkBuddy web fetch",
+        "zh": "WorkBuddy 网页获取"
+      },
+      "description": {
+        "en": "Registers a web fetch provider that retrieves pages through a self-hosted WorkBuddy gateway (/v1/tools/fetch); the gateway URL and API key are editable on the plugin page.",
+        "zh": "注册一个网页获取提供方，抓取走自建 WorkBuddy 网关（/v1/tools/fetch）；网关地址与 API Key 在插件页里可改。"
+      },
+      "author": "thntime",
+      "homepage": "https://github.com/thntime/dsh-web-workbuddy#readme",
+      "repository": {
+        "url": "https://github.com/thntime/dsh-web-workbuddy"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij4KICA8cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjIxIiBoZWlnaHQ9IjIxIiByeD0iNSIgZmlsbD0iIzFmNmZlYiIvPgogIDxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjUuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik01LjggMTFoMTAuNE0xMSA1LjhjMS45IDEuNSAxLjkgOC45IDAgMTAuNE0xMSA1LjhjLTEuOSAxLjUtMS45IDguOSAwIDEwLjQiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxwYXRoIGQ9Ik0xNS40IDE1LjRsNCA0TTE5LjQgMTUuNGwtNCA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiCiAgICAgICAgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796835590,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/thntime/dsh-web-workbuddy",
+            "commit": "d028fcc74dacfb9d9c6087b7f7635054f8442069"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.1 <0.3.0"
+          }
+        }
+      ],
+      "metadata": {
+        "category": "web",
+        "labels": [
+          "web"
         ]
       }
     }
