@@ -23,8 +23,8 @@ window.__ModuleLoader__.load({
     let sharedForm = null
 
     const FIELDS = [
-      { key: 'baseUrl', label: '网关地址', hint: '例如 http://thntime.fun:13001，末尾斜杠会被去掉', kind: 'text' },
-      { key: 'apiKey', label: 'API Key', hint: '面板「设置」页里那个 key；留空则读下面的环境变量', kind: 'secret' },
+      { key: 'baseUrl', label: '网关地址', hint: '例如 http://192.168.1.10:8788，末尾斜杠会被去掉', kind: 'text' },
+      { key: 'apiKey', label: 'API Key', hint: '网关面板「设置」页里那个 key；留空则读下面的环境变量', kind: 'secret' },
       { key: 'apiKeyEnv', label: 'API Key 环境变量名', hint: 'apiKey 为空时从这个环境变量读', kind: 'text' },
       { key: 'timeoutMs', label: '超时（毫秒）', hint: '单次抓取的超时', kind: 'number' },
     ]
@@ -88,7 +88,6 @@ window.__ModuleLoader__.load({
       const form = sharedForm
       const snapshot = useFormSnapshot(form)
       const revision = snapshot.revision
-      const writable = Boolean(snapshot.writable) && snapshot.status === 'ready'
       const [draft, setDraft] = useState(null)
       const [notice, setNotice] = useState('')
       const [busy, setBusy] = useState(false)
@@ -147,7 +146,7 @@ window.__ModuleLoader__.load({
             type: field.kind === 'secret' ? 'password' : field.kind === 'number' ? 'number' : 'text',
             style: inputStyle,
             value: draft[field.key],
-            disabled: !writable || busy,
+            disabled: busy,
             spellCheck: false,
             onChange: edit(field.key),
           }),
@@ -156,10 +155,13 @@ window.__ModuleLoader__.load({
       return h('div', { style: box },
         rows,
         h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
-          h('button', { style: buttonStyle, disabled: !writable || busy, onClick: save },
+          h('button', { style: buttonStyle, disabled: busy, onClick: save },
             busy ? '保存中…' : '保存'),
           notice ? h('span', { style: { opacity: 0.7 } }, notice) : null),
-        writable ? null : h('div', { style: hintStyle }, '当前配置不可写（宿主没有授予写入）。'))
+        h('div', { style: hintStyle },
+          '状态 ' + String(snapshot.status)
+          + '｜可写 ' + (snapshot.writable ? '是' : '否')
+          + '｜修订 ' + String(revision)))
     }
 
     return {
