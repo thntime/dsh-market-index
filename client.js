@@ -1,7 +1,10 @@
-﻿/**
- * 鎻掍欢鐨勬祻瑙堝櫒鍗婅竟锛氱粰銆屾彃浠躲€嶉〉鐨勮繖涓潯鐩寕涓€涓€岄厤缃€嶉〉銆? *
- * 娉ㄥ唽杩?plugins.row.config锛堥敭 = 鍖呭悕#琛?id锛夛紝椤甸潰鍥犳缁欒繖涓涓€涓? * Configure 鎺т欢銆傝〃鍗曠洿鎺ヨ鍐欒繖涓€琛岀殑 Host 閰嶇疆锛歠orm.state 鏄凡鎺ュ彈鍊硷紝
- * form.mutate([...ops], revision) 鎻愪氦銆? */
+/**
+ * 插件的浏览器半边：给「插件」页的这个条目挂一个「配置」页。
+ *
+ * 注册进 plugins.row.config（键 = 包名#行 id），页面因此给这个行一个
+ * Configure 控件。表单直接读写这一行的 Host 配置：form.state 是已接受值，
+ * form.mutate([...ops], revision) 提交。
+ */
 window.__ModuleLoader__.load({
   id: 'dsh-web-workbuddy',
   factory(require) {
@@ -11,10 +14,10 @@ window.__ModuleLoader__.load({
     const useEffect = React.useEffect
 
     const FIELDS = [
-      { key: 'baseUrl', label: '缃戝叧鍦板潃', hint: '渚嬪 http://thntime.fun:13001锛屾湯灏炬枩鏉犱細琚幓鎺?, kind: 'text' },
-      { key: 'apiKey', label: 'API Key', hint: '闈㈡澘銆岃缃€嶉〉閲岄偅涓?key锛涚暀绌哄垯璇讳笅闈㈢殑鐜鍙橀噺', kind: 'secret' },
-      { key: 'apiKeyEnv', label: 'API Key 鐜鍙橀噺鍚?, hint: 'apiKey 涓虹┖鏃朵粠杩欎釜鐜鍙橀噺璇?, kind: 'text' },
-      { key: 'timeoutMs', label: '瓒呮椂锛堟绉掞級', hint: '鍗曟鎶撳彇鐨勮秴鏃?, kind: 'number' },
+      { key: 'baseUrl', label: '网关地址', hint: '例如 http://thntime.fun:13001，末尾斜杠会被去掉', kind: 'text' },
+      { key: 'apiKey', label: 'API Key', hint: '面板「设置」页里那个 key；留空则读下面的环境变量', kind: 'secret' },
+      { key: 'apiKeyEnv', label: 'API Key 环境变量名', hint: 'apiKey 为空时从这个环境变量读', kind: 'text' },
+      { key: 'timeoutMs', label: '超时（毫秒）', hint: '单次抓取的超时', kind: 'number' },
     ]
 
     const box = {
@@ -55,7 +58,7 @@ window.__ModuleLoader__.load({
       cursor: 'pointer',
     }
 
-    /** 浠庡揩鐓ч噷鍙栦竴涓瓧娈电殑宸叉帴鍙楀€笺€?*/
+    /** 从快照里取一个字段的已接受值。 */
     function accepted(snapshot, key) {
       const value = snapshot && snapshot.value
       if (value && typeof value === 'object' && key in value) return value[key]
@@ -80,9 +83,9 @@ window.__ModuleLoader__.load({
         setNotice('')
       }, [revision])
 
-      if (view === 'summary') return '缁忚嚜寤?WorkBuddy 缃戝叧锛?v1/tools/fetch锛夋姄鍙栫綉椤?
+      if (view === 'summary') return '经自建 WorkBuddy 网关（/v1/tools/fetch）抓取网页'
       if (!form || !draft) {
-        return h('div', { style: box }, '杩欎釜鏉＄洰娌℃湁鍙紪杈戠殑閰嶇疆銆?)
+        return h('div', { style: box }, '这个条目没有可编辑的配置。')
       }
 
       const edit = (key) => (event) => {
@@ -100,16 +103,16 @@ window.__ModuleLoader__.load({
           const value = field.kind === 'number' ? Number(raw) : String(raw)
           if (field.kind === 'number' && !Number.isFinite(value)) {
             setBusy(false)
-            setNotice(field.label + ' 蹇呴』鏄竴涓暟瀛?)
+            setNotice(field.label + ' 必须是一个数字')
             return
           }
           ops.push({ op: 'set', path: [field.key], value })
         }
         try {
           const acceptedWrite = await form.mutate(ops, revision)
-          setNotice(acceptedWrite ? '宸蹭繚瀛? : '瀹夸富鎷掔粷浜嗚繖娆′慨鏀?)
+          setNotice(acceptedWrite ? '已保存' : '宿主拒绝了这次修改')
         } catch (error) {
-          setNotice('淇濆瓨澶辫触锛? + (error && error.message ? error.message : String(error)))
+          setNotice('保存失败：' + (error && error.message ? error.message : String(error)))
         } finally {
           setBusy(false)
         }
@@ -132,9 +135,9 @@ window.__ModuleLoader__.load({
         rows,
         h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
           h('button', { style: buttonStyle, disabled: !writable || busy, onClick: save },
-            busy ? '淇濆瓨涓€? : '淇濆瓨'),
+            busy ? '保存中…' : '保存'),
           notice ? h('span', { style: { opacity: 0.7 } }, notice) : null),
-        writable ? null : h('div', { style: hintStyle }, '褰撳墠閰嶇疆涓嶅彲鍐欙紙瀹夸富娌℃湁鎺堜簣鍐欏叆锛夈€?))
+        writable ? null : h('div', { style: hintStyle }, '当前配置不可写（宿主没有授予写入）。'))
     }
 
     return {

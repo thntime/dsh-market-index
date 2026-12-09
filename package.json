@@ -1,9 +1,9 @@
-﻿{
+{
   "name": "dsh-web-workbuddy",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "WorkBuddy 缃戝叧缃戦〉鑾峰彇鎻愪緵鏂?,
+  "description": "WorkBuddy 网页获取提供方：把 web_fetch 接到自建网关",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
