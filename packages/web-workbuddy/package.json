@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "description": "WorkBuddy 网页获取提供方：把 web_fetch 接到自建网关",
+  "author": "thntime",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thntime/dsh-market-index.git",
+    "directory": "packages/web-workbuddy"
+  },
+  "homepage": "https://github.com/thntime/dsh-market-index/tree/main/packages/web-workbuddy#readme",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

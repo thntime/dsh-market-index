@@ -13,7 +13,6 @@
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./market/*.json": "./market/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
@@ -22,7 +21,6 @@
     "cli.mjs",
     "cordis.patch.yml",
     "locale/*.json",
-    "market",
     "icon.svg",
     "README.md",
     "test"
@@ -36,11 +34,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/thntime/dsh-new-api-model-sync.git"
+    "url": "git+https://github.com/thntime/dsh-market-index.git",
+    "directory": "packages/new-api-model-sync"
   },
-  "homepage": "https://github.com/thntime/dsh-new-api-model-sync#readme",
+  "homepage": "https://github.com/thntime/dsh-market-index/tree/main/packages/new-api-model-sync#readme",
   "bugs": {
-    "url": "https://github.com/thntime/dsh-new-api-model-sync/issues"
+    "url": "https://github.com/thntime/dsh-market-index/issues"
   },
   "engines": {
     "dsh": ">=0.2.1-rc.1 <0.3.0"

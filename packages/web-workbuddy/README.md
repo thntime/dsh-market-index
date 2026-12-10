@@ -14,11 +14,14 @@ WorkBuddy 官方 `/agenttool` 后端时还会把页面转成带标题的 markdow
 
 ## 装法
 
+插件市场（Discover，索引源 `https://thntime.github.io/dsh-market-index/index.json`）
+里搜 **WorkBuddy 网页获取** 直接装。或者手动指到本仓的子目录：
+
 ```
-dsh plugin --profile desktop add github:thntime/dsh-web-workbuddy
+dsh plugin --profile desktop add "git+https://github.com/thntime/dsh-market-index.git#main&path:/packages/web-workbuddy"
 ```
 
-或者把仓库克隆到本地，用插件页的「添加插件」选目录。
+也可以把仓库克隆到本地，用插件页的「添加插件」选 `packages/web-workbuddy` 目录。
 
 ## 配置
 

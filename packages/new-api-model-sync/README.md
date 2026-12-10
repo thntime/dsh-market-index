@@ -82,7 +82,8 @@ API Key 解析顺序：`--api-key` → `--api-key-env` → 环境变量 `NEW_API
 - `core.js` — 纯函数：`mapModel` / `mapModels` / `mergeModels` / `renderPatchSnippet` / `fetchModels`
 - `index.js` — Host 插件，注册 `new_api_sync_models`
 - `cli.mjs` — 命令行
-- `market/index.json` — 插件市场索引条目，随包发布
+
+市场索引条目在仓库根的 `index.json`，不在包内。
 
 ## 许可
 

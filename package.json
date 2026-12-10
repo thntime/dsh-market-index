@@ -1,0 +1,15 @@
+{
+  "name": "dsh-market-index",
+  "version": "1.0.0",
+  "private": true,
+  "description": "thntime 的 DSH 插件市场索引与插件源码",
+  "author": "thntime",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thntime/dsh-market-index.git"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
