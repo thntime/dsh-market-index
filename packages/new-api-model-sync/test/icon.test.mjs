@@ -22,7 +22,7 @@ assert.deepEqual(Buffer.from(entry.icon.replace(/^data:image\/png;base64,/, ''),
 
 // package.json 的声明必须指向图标与浏览器半边
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('package.json', root)), 'utf8'))
-assert.equal(pkg.version, '1.1.0')
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/, '版本号必须是三段 semver')
 assert.equal(pkg.exports['./icon'], './icon.png')
 assert.equal(pkg.exports['./client'], './client.js')
 assert.ok(pkg.files.includes('icon.png'), 'files 必须包含 icon.png')

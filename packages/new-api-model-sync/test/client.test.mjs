@@ -24,11 +24,16 @@ const module_ = definition.factory((request) => {
 })
 
 // ---- 注册契约：注入的服务 + 注册到 plugins.bundle.config 且 key 是包名 ----
-assert.deepEqual(module_.inject, ['slots', 'configForms', 'remote.llm'])
+const injected = module_.inject
+assert.ok(Array.isArray(injected), 'inject 必须是数组')
+for (const service of ['slots', 'configForms', 'remote']) {
+  assert.ok(injected.includes(service), '必须 inject ' + service + '（cordis 没 inject 就读 ctx.<服务> 会抛错）')
+}
 
 let registration = null
-const ctx = {
+const services = {
   configForms: { get: () => ({ getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) },
+  // 命名空间属性挂在 remote 上，插件不再单独 inject remote.llm
   remote: { llm: { discoverModels: async () => ({ ok: true, value: [] }) } },
   slots: {
     inject(name, register) {
@@ -41,6 +46,17 @@ const ctx = {
     },
   },
 }
+
+// 按 cordis 的规矩造一个严格 ctx：没 inject 的服务一读就抛——正是线上那次
+// "cannot get property \"remote\" without inject" 的复现条件。
+const ctx = new Proxy(services, {
+  get(target, key) {
+    if (typeof key === 'string' && key in target && !injected.includes(key)) {
+      throw new Error('cannot get property "' + key + '" without inject')
+    }
+    return target[key]
+  },
+})
 module_.apply(ctx)
 assert.ok(registration, '必须注册插件页配置卡片')
 assert.equal(registration.descriptor.name, 'plugins.bundle.config')

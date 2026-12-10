@@ -239,9 +239,10 @@ window.__ModuleLoader__.load({
         setDiff(null)
         try {
           const now = describeState(ownForm.getSnapshot(), targetForm.getSnapshot())
-          const llm = shared.llm
+          // 命名空间属性在这里才取：它可能比插件晚挂载。
+          const llm = shared.remote && shared.remote.llm
           if (!llm || typeof llm.discoverModels !== 'function') {
-            setNotice('这台 DSH 没有模型发现接口，同步请用 agent 工具 new_api_sync_models')
+            setNotice('这台 DSH 的模型发现接口还没就绪，稍后再点；也可以让 agent 调 new_api_sync_models')
             return
           }
           const answer = await llm.discoverModels(now.entryId, {
@@ -328,13 +329,22 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'configForms', 'remote.llm'],
+      // 只 inject `remote` 这个服务本身：`remote.llm` 是它上面的命名空间属性，
+      // 可能比插件晚挂载，所以在点「立即同步」时才取（见 ConfigCard.sync）。
+      // 注意：cordis 的服务代理在没 inject 的情况下读 ctx.remote 会直接抛错，
+      // 一旦抛在这里，整块卡片就不会注册（页面只留一条 "entry did not activate"）。
+      inject: ['slots', 'configForms', 'remote'],
       apply(ctx) {
-        shared = { configForms: ctx.configForms, llm: ctx.remote ? ctx.remote.llm : undefined }
-        ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
-          name: 'plugins.bundle.config',
-          key: PACKAGE_NAME,
-        }, ConfigCard))
+        shared = { configForms: ctx.configForms, remote: ctx.remote }
+        try {
+          ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+            name: 'plugins.bundle.config',
+            key: PACKAGE_NAME,
+          }, ConfigCard))
+          console.info('[dsh-new-api-model-sync] 插件页配置卡片已注册')
+        } catch (error) {
+          console.error('[dsh-new-api-model-sync] 注册插件页配置卡片失败', error)
+        }
       },
       describeState,
       planSync,
