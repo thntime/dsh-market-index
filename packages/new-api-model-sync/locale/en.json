@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "New API model sync",
+    "description": "Pulls the model catalogue of a new-api deployment and writes it into this profile as DSH model entries."
+  }
+}
