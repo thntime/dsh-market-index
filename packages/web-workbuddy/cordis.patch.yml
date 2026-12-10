@@ -1,0 +1,6 @@
+- insert:
+    - id: web-workbuddy
+      name: 'dsh-web-workbuddy'
+      config:
+        baseUrl: http://127.0.0.1:8788
+        apiKeyEnv: WB_HUB_API_KEY
