@@ -5,7 +5,12 @@
 // The write goes through `configEditor`, so the profile patch keeps its other
 // rows, comments and `!!js` expressions, and the change is validated and applied
 // by the normal Loader path instead of an out-of-band file edit.
+//
+// 五个常用字段声明成 volatile：插件页的「配置」表单只暴露 volatile 字段，也只有
+// 这样的字段能在页面上改完立即生效（读取时走 .get()，不用重启插件）。`write`
+// 是内部开关，保持普通字段，因此不出现在页面上。
 
+import z from '@deepseek-ai/schemastery'
 import {
   DEFAULT_API_KEY_ENV,
   DEFAULT_BASE_URL,
@@ -29,10 +34,31 @@ const DEFAULTS = {
   write: true,
 }
 
-function settings(config) {
+/** 插件页「配置」表单的字段表：前五个可热改，write 只在配置档里。 */
+export const Config = z.object({
+  /** 端点根，带不带末尾 /v1 都行。 */
+  baseURL: z.string().default(DEFAULT_BASE_URL).volatile(),
+  /** 凭据引用名，走 credentials 服务解析。 */
+  apiKeyEnv: z.string().default(DEFAULT_API_KEY_ENV).volatile(),
+  /** pi-ai 行里的 provider key。 */
+  provider: z.string().default(DEFAULT_PROVIDER).volatile(),
+  /** 承载 providers 的 Loader 行 id。 */
+  entryId: z.string().default(DEFAULT_ENTRY_ID).volatile(),
+  /** 是否删掉端点已下架的模型。 */
+  prune: z.boolean().default(false).volatile(),
+  /** 是否落盘；false 只报告。内部开关，不上页面。 */
+  write: z.boolean().default(true),
+})
+
+/**
+ * 读一份当前配置：volatile 字段在运行期是 ref（有 .get()），普通字段就是值。
+ * 每次调用都重新读，这样插件页改完立即生效。
+ */
+export function readConfig(config) {
   const merged = { ...DEFAULTS }
   for (const [key, value] of Object.entries(config ?? {})) {
-    if (value !== undefined && value !== null && value !== '') merged[key] = value
+    const raw = value !== null && typeof value === 'object' && typeof value.get === 'function' ? value.get() : value
+    if (raw !== undefined && raw !== null && raw !== '') merged[key] = raw
   }
   return merged
 }
@@ -72,8 +98,6 @@ async function resolveApiKey(ctx, envName, override) {
 }
 
 export function apply(ctx, config) {
-  const base = settings(config)
-
   ctx.effect(() =>
     ctx.tools.register({
       name: 'new_api_sync_models',
@@ -133,7 +157,8 @@ export function apply(ctx, config) {
         render: (_args, value) => [{ type: 'text', text: String(value?.summary ?? '') }],
       },
       async execute(args = {}, exec) {
-        const options = { ...base }
+        // 每次都重新读：插件页把 baseURL 改了，下一次调用就该走新端点。
+        const options = { ...readConfig(config) }
         if (args.apply === false) options.write = false
         if (args.prune !== undefined) options.prune = args.prune === true
         for (const key of ['provider', 'entryId', 'baseURL', 'apiKeyEnv']) {

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "New API 模型同步",
-    "description": "从 new-api 的 /v1/models 拉取模型清单，转换成 DSH 模型写法并写入当前配置档。"
+    "description": "从 new-api 的 /v1/models 拉取模型清单，转换成 DSH 模型写法并写入当前配置档。端点、凭据名与目标行在插件页里可改，页面会列出当前已配置的模型，并能一键同步。"
   }
 }

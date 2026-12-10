@@ -1,7 +1,7 @@
 # dsh-new-api-model-sync
 
 把 new-api 的 `GET /v1/models` 清单，转成 DSH 的模型写法（`providers.<provider>.models[]`），
-并直接写进当前配置档。
+并直接写进当前配置档。端点、凭据名、目标行都能在插件页里改，页面上还能看到目标行现在配了哪些模型。
 
 ## 安装
 
@@ -11,7 +11,21 @@
 dsh plugin --profile <你的 profile> add dsh-new-api-model-sync
 ```
 
-装完重启 DSH，会话里多出工具 `new_api_sync_models`。
+装完重启 DSH（Host 半边的新配置表要重新加载），侧栏 **插件** 里点开这个插件就有配置卡片。
+
+## 插件页（1.1.0 起）
+
+插件详情页的描述下面有一块配置卡片：
+
+| 区域 | 作用 |
+| --- | --- |
+| 配置表单 | 端点地址、凭据名、provider key、目标行 id、下架即删；点「保存」立即生效，下一次同步就用新值 |
+| 当前模型 | 目标行里这个 provider 现在配了哪些模型，逐条列出 id / 名称 / 上下文 / 输出上限 / 输入模态 / 思考档位 |
+| 立即同步 | 让 Host 去问端点，合并后写回 `providers.<provider>.models`，并显示新增 / 删除 / 保留的差异 |
+
+「立即同步」走 DSH 的模型发现接口（`llm.discoverModels`），凭据由 Host 侧按 `apiKeyEnv` 解析，
+页面不接触密钥。代价是这条接口只回 `id`、名称、上下文、输出上限、输入模态：**新增的模型不会带
+`reasoningEfforts`**，需要完整元数据时用下面的 agent 工具。
 
 ## 两种用法
 
@@ -25,7 +39,7 @@ new_api_sync_models({ provider: 'new-api', entryId: 'llm-pi-ai', baseURL: 'http:
 ```
 
 写入走 `configEditor`，只改 `providers.<provider>.models` 这一项，配置档里别的行、注释、`!!js` 都保留，
-改完由 Loader 正常校验并生效，不用重启。
+改完由 Loader 正常校验并生效，不用重启。这条路径读端点的完整元数据，字段保真（含 `reasoningEfforts`）。
 
 ### 2. 命令行（不装插件也能用）
 
@@ -61,27 +75,34 @@ API Key 解析顺序：`--api-key` → `--api-key-env` → 环境变量 `NEW_API
 
 ## 配置项
 
-`cordis.patch.yml` 里的 `config`：
+| 键 | 默认值 | 作用 | 插件页可改 |
+| --- | --- | --- | --- |
+| `baseURL` | `http://127.0.0.1:3000/v1` | 端点根，带不带 `/v1` 都行 | 是 |
+| `apiKeyEnv` | `NEW_API_API_KEY` | 凭据引用名（走 credentials 服务解析） | 是 |
+| `provider` | `new-api` | pi-ai 行里的 provider key | 是 |
+| `entryId` | `llm-pi-ai` | 承载 providers 的 Loader 行 id | 是 |
+| `prune` | `false` | 是否删除端点已下架的模型 | 是 |
+| `write` | `true` | 是否落盘（false 只报告） | 否，内部开关 |
 
-| 键 | 默认值 | 作用 |
-| --- | --- | --- |
-| `baseURL` | `http://127.0.0.1:3000/v1` | 端点根，带不带 `/v1` 都行 |
-| `apiKeyEnv` | `NEW_API_API_KEY` | 凭据引用名（走 credentials 服务解析） |
-| `provider` | `new-api` | pi-ai 行里的 provider key |
-| `entryId` | `llm-pi-ai` | 承载 providers 的 Loader 行 id |
-| `prune` | `false` | 是否删除端点已下架的模型 |
-| `write` | `true` | 是否落盘（false 只报告） |
+页面上能改的五个字段是 volatile：改完立即生效，不用重启插件；`write` 是普通字段，只能写在
+`cordis.patch.yml` 的 `config` 里。两种写法都行，配置档里已有的值优先于 schema 默认值。
 
 ## 兼容性
 
 `engines.dsh` 声明 `>=0.2.1-rc.1 <0.3.0`。低于 0.2.1 的 DSH 没有 `configEditor`，写入会失败，
-但 `apply: false` 的预览和命令行仍然可用。
+但 `apply: false` 的预览和命令行仍然可用。插件页的配置卡片需要 0.2.2 起的
+`plugins.bundle.config` 槽位与 `configForms` 服务。
 
 ## 文件
 
 - `core.js` — 纯函数：`mapModel` / `mapModels` / `mergeModels` / `renderPatchSnippet` / `fetchModels`
-- `index.js` — Host 插件，注册 `new_api_sync_models`
+- `index.js` — Host 插件：`Config` 字段表、`readConfig`、注册 `new_api_sync_models`
+- `client.js` — 浏览器半边：插件页配置卡片 + 当前模型 + 立即同步（自包含，独立实现合并规则）
 - `cli.mjs` — 命令行
+- `icon.png` — 图标，取自 `http://thntime.fun:13000/logo.png`（new-api 的 logo）
+
+`test/client.test.mjs` 用同一份夹具断言 `client.js` 的 `planSync` 与 `core.js` 的 `mergeModels`
+逐字段一致，防止两边规则漂移。
 
 市场索引条目在仓库根的 `index.json`，不在包内。
 

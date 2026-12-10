@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "New API model sync",
-    "description": "Pulls the model catalogue of a new-api deployment and writes it into this profile as DSH model entries."
+    "description": "Pulls the model catalogue of a new-api deployment (/v1/models) and writes it into the profile as DSH model entries. The endpoint, credential name and target row are editable on the plugin page, which also lists the configured models and can sync on its own."
   }
 }
