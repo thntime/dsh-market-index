@@ -29,7 +29,7 @@ packages/
 | 目录 | 包名 | 安装来源 | 说明 |
 | --- | --- | --- | --- |
 | [packages/new-api-model-sync](packages/new-api-model-sync) | `dsh-new-api-model-sync` | npm | 把 new-api 的 `/v1/models` 清单同步成 DSH 模型条目，写入走 configEditor，不用重启 |
-| [packages/web-workbuddy](packages/web-workbuddy) | `dsh-web-workbuddy` | 本仓 git（`path: packages/web-workbuddy`） | 注册一个网页获取提供方，抓取走自建 WorkBuddy 网关（`/v1/tools/fetch`） |
+| [packages/web-workbuddy](packages/web-workbuddy) | `dsh-web-workbuddy` | npm | 注册网页获取与搜索两个提供方，抓取走 `/v1/tools/fetch`、搜索走 `/v1/tools/search`，都经自建 WorkBuddy 网关 |
 
 ## 加一个插件
 
@@ -43,7 +43,7 @@ packages/
 
 ## 发版
 
-- **npm 型**：`cd packages/new-api-model-sync && pnpm publish`。包名不变，`repository.directory` 已指向本仓子目录
+- **npm 型**：`cd packages/<目录名> && pnpm publish`。包名不变，`repository.directory` 已指向本仓子目录；新包首次发布会先出现 `0.0.0-stage` 占位，审核放行后才变正式版本
 - **git 型**：代码提交后，把 `index.json` 里该版本的 `commit` 换成新提交的 sha。两次提交是有意的——索引里钉的 commit 必须已经包含 `packages/` 下的代码
 - 版本号按 SemVer 走，`engines.dsh` 要和包自身 `package.json` 的声明一致
 
