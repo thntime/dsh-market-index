@@ -1,6 +1,6 @@
 {
   "name": "dsh-web-workbuddy",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "type": "module",
   "description": "WorkBuddy 网页获取与搜索提供方：把 web_fetch / web_search 接到自建网关",
   "license": "MIT",
@@ -40,7 +40,7 @@
     "workbuddy"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.1 <0.3.0"
+    "dsh": ">=0.2.1-rc.1 <0.4.0"
   },
   "publishConfig": {
     "access": "public",

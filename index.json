@@ -82,13 +82,13 @@
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij4KICA8cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjIxIiBoZWlnaHQ9IjIxIiByeD0iNSIgZmlsbD0iIzFmNmZlYiIvPgogIDxjaXJjbGUgY3g9IjExIiBjeT0iMTEiIHI9IjUuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik01LjggMTFoMTAuNE0xMSA1LjhjMS45IDEuNSAxLjkgOC45IDAgMTAuNE0xMSA1LjhjLTEuOSAxLjUtMS45IDguOSAwIDEwLjQiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxwYXRoIGQ9Ik0xNS40IDE1LjRsNCA0TTE5LjQgMTUuNGwtNCA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiCiAgICAgICAgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K",
       "versions": [
         {
-          "version": "1.4.0",
-          "publishTimestamp": 1796954394,
+          "version": "1.4.1",
+          "publishTimestamp": 1797230213,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": ">=0.2.1-rc.1 <0.3.0"
+            "dsh": ">=0.2.1-rc.1 <0.4.0"
           }
         }
       ],
